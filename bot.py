@@ -1,36 +1,35 @@
 import discord
 import random
+from discord.ext import commands
 
-# A variável intents armazena as permissões do bot
 intents = discord.Intents.default()
-# Ativar a permissão para ler o conteúdo das mensagens
 intents.message_content = True
-# Criar um bot e passar as permissões
-client = discord.Client(intents=intents)
+
+bot = commands.Bot(command_prefix='$', intents=intents)
 
 def gen_pass(pass_length):
-    elements = "+-/*!&$#?=@<>"
+    elements = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-/*!&$#?=@<>"
     password = ""
     for i in range(pass_length):
         password += random.choice(elements)
     return password
 
-@client.event
+@bot.event
 async def on_ready():
-    print(f'Fizemos login como {client.user}')
+    print(f'Estamos logados como {bot.user}')
 
-@client.event
-async def on_message(message):
-    if message.author == client.user:
-        return
-    if message.content.startswith('$hello'):
-        await message.channel.send("Hello!")
-    elif message.content.startswith('$bye'):
-        await message.channel.send("\U0001f642")
-    elif message.content.startswith('$password'):
-        length = int(message.content.split('$password')[1])
-        await message.channel.send(gen_pass(length))
-    else:
-        await message.channel.send(message.content)
+@bot.command()
+async def hello(ctx):
+    await ctx.send(f'Olá! eu sou um bot {bot.user}!')
 
-client.run("TOKEN")
+@bot.command()
+async def bye(ctx):
+    await ctx.send('até logo!')
+
+@bot.command()
+async def password(ctx):
+    await ctx.send(gen_pass(10))
+
+@bot.command()
+async def heh(ctx, count_heh = 5):
+    await ctx.send("he" * count_heh)
